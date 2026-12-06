@@ -6,8 +6,10 @@ context: |
   Keep OpenSpec structural headings and SHALL/MUST keywords in English.
 
   Projeto: assistente virtual do Residencial Aurora (desafio do MBA, módulo
-  Desenvolvimento de Agentes com IA). O enunciado completo está no README.md do
-  repositório base (upstream/main) e é a fonte de verdade dos requisitos.
+  Desenvolvimento de Agentes com IA). O enunciado completo é a fonte de verdade
+  dos requisitos. O README.md local deixou de contê-lo (agora traz a arquitetura, as
+  garantias e como rodar); o enunciado continua em `git show be87e1d:README.md` e no
+  README.md do repositório base (upstream/main).
 
   Stack obrigatória: Python 3.12+, projeto gerenciado por uv (pyproject.toml e
   uv.lock versionados), Google ADK série 2 (>= 2.2.0) com versão exata fixada,
