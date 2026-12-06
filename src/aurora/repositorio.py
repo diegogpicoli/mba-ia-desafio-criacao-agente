@@ -68,8 +68,40 @@ def obter_area(area: str) -> dict | None:
         conn.close()
 
 
+def listar_areas() -> list[dict]:
+    conn = banco.conectar()
+    try:
+        linhas = conn.execute("SELECT id, nome, taxa FROM areas ORDER BY id").fetchall()
+        return [dict(linha) for linha in linhas]
+    finally:
+        conn.close()
+
+
 def area_existe(area: str) -> bool:
     return obter_area(area) is not None
+
+
+def apartamento_existe(numero: str) -> bool:
+    conn = banco.conectar()
+    try:
+        linha = conn.execute(
+            "SELECT 1 FROM apartamentos WHERE numero = ?", (numero,)
+        ).fetchone()
+        return linha is not None
+    finally:
+        conn.close()
+
+
+def apartamento_da_sessao_registrada(session_id: str) -> str | None:
+    """Apartamento registrado para a sessão, ou None se ela não existe."""
+    conn = banco.conectar()
+    try:
+        linha = conn.execute(
+            "SELECT apartamento FROM sessoes WHERE session_id = ?", (session_id,)
+        ).fetchone()
+        return linha["apartamento"] if linha else None
+    finally:
+        conn.close()
 
 
 def data_disponivel(area: str, data: str) -> bool:
@@ -146,5 +178,16 @@ def autorizar_visitante(apartamento: str, nome: str, data: str) -> dict:
             (apartamento, nome, data, _agora()),
         )
         return {"nome": nome, "data": data}
+    finally:
+        conn.close()
+
+
+def registrar_sessao(session_id: str, apartamento: str) -> None:
+    conn = banco.conectar()
+    try:
+        conn.execute(
+            "INSERT INTO sessoes (session_id, apartamento, criada_em) VALUES (?, ?, ?)",
+            (session_id, apartamento, _agora()),
+        )
     finally:
         conn.close()

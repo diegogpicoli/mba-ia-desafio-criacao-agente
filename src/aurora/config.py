@@ -23,3 +23,11 @@ def caminho_banco() -> Path:
         return DIR_ARMAZENAMENTO / "condominio.db"
     caminho = Path(valor)
     return caminho if caminho.is_absolute() else RAIZ / caminho
+
+
+MODELO_PADRAO = "gemini-3.5-flash-lite"
+
+
+def modelo() -> str:
+    """Modelo Gemini dos agentes (AURORA_MODELO ou o padrão)."""
+    return os.environ.get("AURORA_MODELO", "").strip() or MODELO_PADRAO

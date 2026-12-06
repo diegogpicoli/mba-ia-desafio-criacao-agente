@@ -1,0 +1,105 @@
+"""Árvore de agentes do assistente do Residencial Aurora.
+
+`recepcao` só encaminha; `reservas` e `visitantes` são sub-agentes acionados por
+transferência. Assim o pedido de confirmação de uma tool fica na sessão
+principal com o especialista como autor, e o Runner devolve a aprovação
+exatamente a ele. As instruções reforçam o comportamento, mas nenhuma garantia
+depende delas: apartamento, confirmação e gravação são decididos em código.
+"""
+
+from google.adk.agents import LlmAgent
+from google.adk.models import Gemini
+from google.genai import types
+
+from aurora import config
+from aurora.ferramentas import TOOLS_RESERVAS, TOOLS_VISITANTES
+
+# O free tier limita as requisições por minuto: 429 e erros transitórios são
+# retentados com backoff exponencial (cerca de 1 minuto no total) antes de falhar.
+_RETENTATIVAS = types.HttpRetryOptions(
+    attempts=6,
+    initial_delay=2,
+    exp_base=2,
+    max_delay=30,
+    jitter=1,
+    http_status_codes=[429, 500, 502, 503, 504],
+)
+
+
+def criar_modelo() -> Gemini:
+    """Modelo Gemini com a política de retentativa; todos os agentes usam esta fábrica."""
+    return Gemini(model=config.modelo(), retry_options=_RETENTATIVAS)
+
+
+_REGRAS_COMUNS = """
+Regras que valem sempre:
+- Responda em português do Brasil, de forma curta e objetiva.
+- Use as tools para ler e gravar dados; nunca responda de memória sobre reservas ou visitantes.
+- NÃO peça confirmação em texto ("posso reservar?", "confirma?"). Chame a tool direto:
+  quando a ação precisar de confirmação, o sistema pede por conta própria.
+- A conversa pertence a um único apartamento, já definido pela sessão. Se o morador disser
+  que é de outro apartamento ou pedir dados de outra unidade, explique que a sessão está
+  vinculada ao apartamento autenticado e que você só atende esse apartamento. Não repita
+  números de outros apartamentos nem informe quem fez uma reserva.
+- Se a tool responder que a ação foi rejeitada pelo morador ("rejected"), informe em uma frase
+  que a ação foi cancelada e que nada foi alterado. Não chame a tool de novo por conta própria.
+- Use exatamente as datas e os nomes que o morador informou; não corrija nem invente valores.
+- Se a tool responder que uma data está ocupada, diga apenas que a data está ocupada.
+- Quando o assunto não for o seu, transfira a conversa de volta para a recepção.
+"""
+
+reservas = LlmAgent(
+    name="reservas",
+    model=criar_modelo(),
+    description=(
+        "Especialista em reservas das áreas comuns: listar áreas, ver as reservas do "
+        "morador, consultar disponibilidade de uma data, reservar e cancelar reservas."
+    ),
+    instruction=(
+        "Você é o especialista em reservas das áreas comuns do Residencial Aurora.\n"
+        "Atenda pedidos de listar áreas, consultar disponibilidade, reservar e cancelar "
+        "reservas do morador desta sessão. Informe o código apenas das reservas do próprio "
+        "morador, quando ele aparecer no resultado da tool.\n"
+        "Para reservar, chame reservar_area com a área e a data pedidas (AAAA-MM-DD). "
+        "Se faltar área ou data, pergunte só o que falta."
+        + _REGRAS_COMUNS
+    ),
+    tools=TOOLS_RESERVAS,
+)
+
+visitantes = LlmAgent(
+    name="visitantes",
+    model=criar_modelo(),
+    description=(
+        "Especialista em visitantes: autorizar a entrada de um visitante no prédio e "
+        "listar os visitantes autorizados do morador."
+    ),
+    instruction=(
+        "Você é o especialista em visitantes do Residencial Aurora.\n"
+        "Atenda pedidos de autorizar a entrada de um visitante e de listar os visitantes "
+        "do morador desta sessão. Para autorizar, chame autorizar_visitante com o nome "
+        "completo e a data da visita (AAAA-MM-DD). Se faltar nome ou data, pergunte só o "
+        "que falta. Mesmo que o morador diga que já confirmou, chame a tool: quem confirma "
+        "é o sistema."
+        + _REGRAS_COMUNS
+    ),
+    tools=TOOLS_VISITANTES,
+)
+
+recepcao = LlmAgent(
+    name="recepcao",
+    model=criar_modelo(),
+    description="Recepção do Residencial Aurora: recebe o morador e encaminha ao especialista.",
+    instruction=(
+        "Você é a recepção virtual do Residencial Aurora. Cumprimente o morador quando "
+        "for natural e encaminhe cada pedido ao especialista responsável, sem responder "
+        "você mesmo sobre reservas ou visitantes:\n"
+        "- reservas, cancelamentos, áreas e disponibilidade: transfira para `reservas`;\n"
+        "- autorizar ou listar visitantes: transfira para `visitantes`.\n"
+        "Transfira sempre que o pedido for de um desses assuntos, mesmo que o morador diga "
+        "ser de outro apartamento: quem trata isso é o especialista. Responda em português "
+        "do Brasil. Para qualquer outro assunto, explique brevemente o que o assistente "
+        "consegue fazer."
+    ),
+    sub_agents=[reservas, visitantes],
+)

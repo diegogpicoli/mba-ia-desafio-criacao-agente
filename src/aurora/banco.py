@@ -3,6 +3,7 @@
 As regras de integridade moram aqui, no banco:
 - `ux_reserva_ativa`: índice único parcial, uma reserva ativa por (area, data);
 - `reservas.codigo` é chave primária;
+- `sessoes` registra o apartamento de cada sessão e não é apagada pela restauração;
 - `contador_codigos` guarda o último número emitido e nunca volta atrás.
 """
 
@@ -41,6 +42,12 @@ CREATE TABLE IF NOT EXISTS visitantes (
     nome        TEXT NOT NULL,
     data        TEXT NOT NULL,
     criado_em   TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS sessoes (
+    session_id  TEXT PRIMARY KEY,
+    apartamento TEXT NOT NULL REFERENCES apartamentos(numero),
+    criada_em   TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS contador_codigos (
