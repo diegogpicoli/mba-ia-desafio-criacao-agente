@@ -1,0 +1,19 @@
+[project]
+name = "aurora"
+version = "0.1.0"
+description = "Assistente virtual do Residencial Aurora (desafio MBA: Agentes com IA)"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.165.2",
+    "google-adk==2.16.0",
+    "python-dotenv>=1.2.4",
+    "uvicorn>=0.55.0",
+]
+
+[project.scripts]
+aurora-api = "aurora.servidor:main"
+aurora-restaurar = "aurora.restaurar:main"
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"

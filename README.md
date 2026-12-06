@@ -1,3 +1,46 @@
+# Como rodar (provisório)
+
+> Seção provisória. O README final, com Arquitetura e Garantias, entra na mudança `readme-entrega`. O enunciado do desafio continua logo abaixo.
+
+**Pré-requisitos:** [uv](https://docs.astral.sh/uv/) instalado (ele baixa o Python 3.12 se for preciso).
+
+1. Copie `.env.example` para `.env` e preencha as variáveis (o `.env` fica fora do Git):
+
+   | Variável | Valor |
+   | --- | --- |
+   | `GOOGLE_API_KEY` | sua chave do Google AI Studio (ainda não usada nesta etapa) |
+   | `GOOGLE_GENAI_USE_VERTEXAI` | `FALSE` |
+   | `AURORA_DB_PATH` | opcional; padrão `armazenamento/condominio.db` |
+
+2. Instale as dependências:
+
+   ```bash
+   uv sync
+   ```
+
+3. Restaure os dados iniciais (cria o banco local em `armazenamento/` e volta reservas e visitantes ao estado de `dados/`):
+
+   ```bash
+   uv run aurora-restaurar
+   ```
+
+4. Suba a API em `http://localhost:8000`:
+
+   ```bash
+   uv run aurora-api
+   ```
+
+5. Confira os dados nas rotas de verificação (sem passar pelo modelo):
+
+   ```bash
+   curl http://localhost:8000/apartamentos/101/reservas
+   curl http://localhost:8000/apartamentos/302/visitantes
+   ```
+
+Os dados gravados sobrevivem a um Ctrl+C e a nova subida. Para voltar ao estado inicial, rode `uv run aurora-restaurar`; não apague o arquivo do banco à mão, porque isso zera o contador de códigos de reserva.
+
+---
+
 # Regra é regra: o assistente virtual do Residencial Aurora
 
 O Residencial Aurora vai ganhar um assistente no aplicativo dos moradores. Pelo chat, cada morador reserva o salão de festas, a churrasqueira e a quadra, cancela as próprias reservas, autoriza a entrada de visitantes e tira dúvidas sobre o regulamento interno.

@@ -1,0 +1,57 @@
+schema: spec-driven
+
+context: |
+  Language: pt-BR
+  All artifacts must be written in pt-BR.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+  Projeto: assistente virtual do Residencial Aurora (desafio do MBA, módulo
+  Desenvolvimento de Agentes com IA). O enunciado completo está no README.md do
+  repositório base (upstream/main) e é a fonte de verdade dos requisitos.
+
+  Stack obrigatória: Python 3.12+, projeto gerenciado por uv (pyproject.toml e
+  uv.lock versionados), Google ADK série 2 (>= 2.2.0) com versão exata fixada,
+  modelos Gemini com chave do Google AI Studio. Framework web: FastAPI.
+  Armazenamento: SQLite em arquivo local (sem serviço externo).
+
+  Restrições: os arquivos de dados/ são o estado inicial e NUNCA podem ser
+  alterados; nenhuma chave de API versionada (.env fora do Git, .env.example
+  só com nomes). A API responde em http://localhost:8000 e segue exatamente o
+  contrato do enunciado (rotas, campos, status 201/200/404/409).
+
+  Filosofia: o modelo decide o caminho, o código decide o que é permitido.
+  As cinco garantias (confirmação pelo sistema, apartamento vindo da sessão,
+  persistência no reinício, regulamento consultado por capítulo, exclusividade
+  da reserva no instante da gravação) devem ser impostas em código ou no banco,
+  nunca só no prompt.
+
+  Critério de aceite global: o "Fluxo do avaliador" (passos 1 a 14) do
+  enunciado. Testes automatizados, evals e deploy estão fora de escopo.
+
+rules:
+  proposal:
+    - Sempre declarar o que fica fora de escopo desta mudança e em qual mudança futura entra.
+  tasks:
+    - Incluir uma tarefa final de verificação manual que mapeie para os passos do fluxo do avaliador cobertos pela mudança.
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing
