@@ -57,17 +57,6 @@ def listar_visitantes(apartamento: str) -> list[dict]:
         conn.close()
 
 
-def obter_area(area: str) -> dict | None:
-    conn = banco.conectar()
-    try:
-        linha = conn.execute(
-            "SELECT id, nome, taxa FROM areas WHERE id = ?", (area,)
-        ).fetchone()
-        return dict(linha) if linha else None
-    finally:
-        conn.close()
-
-
 def listar_areas() -> list[dict]:
     conn = banco.conectar()
     try:
@@ -75,10 +64,6 @@ def listar_areas() -> list[dict]:
         return [dict(linha) for linha in linhas]
     finally:
         conn.close()
-
-
-def area_existe(area: str) -> bool:
-    return obter_area(area) is not None
 
 
 def apartamento_existe(numero: str) -> bool:

@@ -82,7 +82,7 @@ def garantir_base_inicializada() -> bool:
 
 def main() -> None:
     restaurar()
-    print(f"Estado inicial restaurado em {config.caminho_banco()}")
+    print(f"Estado inicial restaurado em {config.BANCO_CONDOMINIO}")
 
 
 if __name__ == "__main__":

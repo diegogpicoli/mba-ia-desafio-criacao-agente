@@ -12,17 +12,9 @@ from dotenv import load_dotenv
 RAIZ = Path(__file__).resolve().parents[2]
 DIR_DADOS = RAIZ / "dados"
 DIR_ARMAZENAMENTO = RAIZ / "armazenamento"
+BANCO_CONDOMINIO = DIR_ARMAZENAMENTO / "condominio.db"
 
 load_dotenv(RAIZ / ".env")
-
-
-def caminho_banco() -> Path:
-    """Arquivo SQLite do condomínio (AURORA_DB_PATH ou o padrão)."""
-    valor = os.environ.get("AURORA_DB_PATH", "").strip()
-    if not valor:
-        return DIR_ARMAZENAMENTO / "condominio.db"
-    caminho = Path(valor)
-    return caminho if caminho.is_absolute() else RAIZ / caminho
 
 
 MODELO_PADRAO = "gemini-3.5-flash-lite"

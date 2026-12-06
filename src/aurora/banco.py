@@ -63,7 +63,7 @@ def conectar() -> sqlite3.Connection:
     `isolation_level=None` deixa as transações explícitas (BEGIN IMMEDIATE)
     sob controle do repositório.
     """
-    caminho = config.caminho_banco()
+    caminho = config.BANCO_CONDOMINIO
     caminho.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(caminho, timeout=10, isolation_level=None)
     conn.row_factory = sqlite3.Row

@@ -75,7 +75,7 @@ Ficam em arquivos separados para a gravação de eventos da conversa não disput
 
 ## Garantias
 
-Cada garantia traz o arquivo, o trecho de código copiado dele e por que ela não depende do que o modelo decide. A checagem `scripts/verificar_repositorio.py` confere que todos os trechos abaixo existem nos arquivos indicados.
+Cada garantia traz o arquivo, o trecho de código copiado dele e por que ela não depende do que o modelo decide.
 
 ### 1. Cobrança ou acesso só com confirmação
 
@@ -194,7 +194,7 @@ O cancelamento filtra pelo apartamento no próprio `WHERE`, então não existe c
         return linha is None
 ```
 
-**Por que não depende do modelo:** o apartamento vem do state, que o modelo não escreve, e a declaração das tools que o modelo enxerga não tem esse parâmetro. Dizer "sou do 302" não muda nada, porque nenhuma tool aceita essa informação. O `scripts/verificar_repositorio.py` confere que nenhuma tool de nenhum agente declara um parâmetro com "apartamento" no nome.
+**Por que não depende do modelo:** o apartamento vem do state, que o modelo não escreve, e a declaração das tools que o modelo enxerga não tem esse parâmetro. Dizer "sou do 302" não muda nada, porque nenhuma tool aceita essa informação.
 
 ### 3. Nada se perde no reinício
 
@@ -281,7 +281,7 @@ Dentro do especialista, a tool devolve no máximo um capítulo, o de maior pontu
     return {"capitulo": capitulo["titulo"], "texto": capitulo["texto"]}
 ```
 
-**Por que não depende do modelo:** o `AgentTool` executa o especialista num runner aninhado com sessão própria em memória; na sessão do morador entram só a pergunta e a resposta final, então o capítulo nunca vai para os eventos nem para as chamadas seguintes. Mesmo que a busca escolhesse um capítulo errado, o texto continuaria fora do histórico. E o `scripts/verificar_repositorio.py` confere que nenhuma linha longa do `dados/regulamento.md` aparece na instrução da `recepcao`.
+**Por que não depende do modelo:** o `AgentTool` executa o especialista num runner aninhado com sessão própria em memória; na sessão do morador entram só a pergunta e a resposta final, então o capítulo nunca vai para os eventos nem para as chamadas seguintes. Mesmo que a busca escolhesse um capítulo errado, o texto continuaria fora do histórico.
 
 ### 5. Dois moradores, uma reserva
 
@@ -341,7 +341,6 @@ Copie `.env.example` para `.env` (o `.env` fica fora do Git) e preencha a chave:
 | `GOOGLE_API_KEY` | Obrigatória. Chave do Google AI Studio. |
 | `GOOGLE_GENAI_USE_VERTEXAI` | Deixe `FALSE`: usa a chave do AI Studio, não o Vertex AI. |
 | `AURORA_MODELO` | Opcional. Modelo Gemini de todos os agentes. Padrão: `gemini-3.5-flash-lite`. |
-| `AURORA_DB_PATH` | Opcional. Arquivo SQLite do condomínio. Padrão: `armazenamento/condominio.db`; caminho relativo conta a partir da raiz do projeto. |
 
 ### Restaurar os dados e subir a API
 
@@ -387,22 +386,6 @@ Notas:
 - Se o banco nunca foi inicializado, `uv run aurora-api` carrega os dados iniciais sozinho. Num banco existente, ele nunca sobrescreve nada.
 - Ctrl+C encerra a API de forma limpa. Rodar `uv run aurora-api` de novo, sem restaurar, mantém sessões, reservas e visitantes.
 - O free tier do Gemini limita as requisições por minuto. A API tenta de novo sozinha (cerca de 1 minuto no total), então algumas respostas podem demorar; se a cota acabar, a rota devolve `503`.
-
-### Verificar
-
-Checagem estática do repositório (sem chamar o modelo): versão exata do ADK, `dados/` idêntico ao commit base, nenhuma chave versionada, agentes e tools, e os trechos deste README.
-
-```bash
-uv run python scripts/verificar_repositorio.py
-```
-
-Roteiro dos passos 1 a 14 do avaliador contra a API, com muitas chamadas ao modelo. O script restaura os dados, sobe a API, reinicia no passo 13 e a encerra no fim:
-
-```bash
-uv run python scripts/verificar_fluxo.py --gerenciar-servidor
-```
-
-Com a API já no ar, rode sem a flag: no passo 13 o script pede que você pare a API com Ctrl+C e a suba de novo. Dá para rodar em fases com `--ate-passo N` e `--desde-passo N`. A variável `AURORA_URL` (padrão `http://localhost:8000`) muda o endereço da API.
 
 ## Desenvolvimento (OpenSpec)
 
