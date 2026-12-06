@@ -42,7 +42,12 @@ def _criar_sockets() -> list[socket.socket]:
 def main() -> None:
     config = uvicorn.Config("aurora.api:app", host=HOST_V4, port=PORTA)
     servidor = uvicorn.Server(config)
-    servidor.run(sockets=_criar_sockets())
+    try:
+        servidor.run(sockets=_criar_sockets())
+    except KeyboardInterrupt:
+        # Ctrl+C: o uvicorn já encerrou de forma graciosa e relança o sinal no fim;
+        # sem isto o comando termina com um traceback de KeyboardInterrupt.
+        pass
 
 
 if __name__ == "__main__":
